@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Drunk Grok vs Toxic Ex: one question, two terrible advisors</title>
+  <meta name="description" content="Ask one question. Drunk Grok rambles, Toxic Ex guilt-trips. Same Grok model, two locked personas, side by side. Hit Make it worse to escalate." />
+  <meta name="theme-color" content="#0a0612" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ctext y=%2226%22 font-size=%2226%22%3E%F0%9F%8D%BA%3C/text%3E%3C/svg%3E" />
+  <link rel="canonical" href="https://grok-personas.pollinations.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://grok-personas.pollinations.app/" />
+  <meta property="og:title" content="Drunk Grok vs Toxic Ex" />
+  <meta property="og:description" content="One question. Two terrible advisors. Free to try, no account. Make it worse." />
+  <meta property="og:image" content="https://grok-personas.pollinations.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Drunk Grok vs Toxic Ex" />
+  <meta name="twitter:description" content="One question. Two terrible advisors. Free to try, no account." />
+  <meta name="twitter:image" content="https://grok-personas.pollinations.app/og-image.png" />
+  <!-- Optional tip jar (Ko-fi, Buy Me a Coffee...). Leave empty to keep the tip link hidden. -->
+  <meta name="tip-url" content="" />
+  <!--
+    Pollinations App Key (publishable, pk_...). NOT an API key: since Nov 1, 2026 a pk_ cannot
+    authenticate generation; it only identifies this app on the consent screen.
+    Create one at https://enter.pollinations.ai/keys?tab=app with this page's exact URL as a Redirect URI.
+    Set   -> <polli-connect> runs OAuth code + PKCE (recommended).
+    Empty -> documented legacy fragment redirect flow (consent screen shows the hostname).
+  -->
+  <meta name="pollinations-app-key" content="pk_jNbfi87dRKoPIrXR" />
+  <link rel="preconnect" href="https://gen.pollinations.ai" crossorigin />
+  <link rel="stylesheet" href="style.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <p class="logo"><span class="logo-drunk">Drunk Grok</span> <span class="logo-vs">vs</span> <span class="logo-ex">Toxic Ex</span></p>
+    <div class="auth" aria-live="polite">
+      <div id="connect-slot" class="connect-slot"></div>
+      <button type="button" id="fallback-connect" class="btn btn-pop" hidden>Connect Pollen</button>
+      <span id="auth-status" class="auth-status" hidden></span>
+      <button type="button" id="fallback-disconnect" class="btn btn-ghost btn-sm" hidden>Disconnect</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <noscript><p class="msg error">This app needs JavaScript to call gen.pollinations.ai.</p></noscript>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">One question.<br /><span class="neon">Two terrible advisors.</span></h1>
+      <p class="sub">Same model, two locked personas. Ask anything, then hit <b>Make it worse</b>. <span class="lock" id="model-lock">Checking for Grok…</span></p>
+    </section>
+
+    <aside class="qotd" id="qotd" hidden aria-label="Question of the day">
+      <span class="qotd-kicker">❓ Question of the day</span>
+      <q id="qotd-text"></q>
+      <button type="button" id="qotd-ask" class="btn btn-pop btn-sm">Ask them this</button>
+    </aside>
+
+    <form id="ask-form" class="ask" novalidate>
+      <label for="question" class="ask-label">Your question</label>
+      <div class="ask-row">
+        <input id="question" type="text" maxlength="300" autocomplete="off" required
+          placeholder="Should I learn to cook or just keep ordering takeout?" aria-describedby="ask-help" />
+        <button type="submit" id="ask-btn" class="btn btn-pop">Ask both</button>
+      </div>
+      <p id="ask-help" class="hint">Both answer at once. They're jokes, not advice. Content stays PG-13.</p>
+      <p id="free-help" class="hint free-help" hidden>Free to try, no account: answers come from the free Classic model with one round of <b>Make it worse</b>. Connect Pollen to lock both to Grok and go all five rounds.</p>
+      <div class="suggest" role="group" aria-label="Example questions">
+        <button type="button" class="pill" data-example="Should I get a cat or a dog?">Cat or dog?</button>
+        <button type="button" class="pill" data-example="How do I become a morning person?">Morning person</button>
+        <button type="button" class="pill" data-example="Is it okay to text back after three days?">Texting back</button>
+        <button type="button" class="pill" data-example="What should I name my houseplant?">Name my plant</button>
+      </div>
+      <p id="form-msg" class="msg" role="status" aria-live="polite"></p>
+    </form>
+
+    <section id="arena" class="arena" aria-label="Answers" hidden>
+      <div class="arena-bar">
+        <p class="asked">Q: <q id="asked-q"></q></p>
+        <div class="arena-actions">
+          <button type="button" id="worse-both" class="btn btn-worse" disabled>Make both worse</button>
+          <button type="button" id="copy-btn" class="btn btn-ghost" disabled>Copy</button>
+          <button type="button" id="share-btn" class="btn btn-ghost" disabled hidden>Share…</button>
+          <button type="button" id="img-x" class="btn btn-pop" disabled title="1600×900 image for X">🖼️ Image for X</button>
+          <button type="button" id="img-tt" class="btn btn-pop" disabled title="1080×1920 image for TikTok, Reels and Stories">📱 TikTok image</button>
+          <span id="copy-msg" class="hint" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="duel">
+        <section class="side side-drunk" id="side-drunk" aria-labelledby="drunk-title" data-persona="drunk">
+          <header class="side-head">
+            <div>
+              <h2 id="drunk-title" class="neon-sign">Drunk Grok</h2>
+              <p class="tagline">unhinged · rambling · means well</p>
+            </div>
+            <div class="meter" aria-label="Chaos level"><span class="meter-name">Rounds</span><span class="meter-pips" data-meter></span></div>
+          </header>
+          <ol class="feed" data-feed aria-live="polite"></ol>
+          <footer class="side-foot">
+            <button type="button" class="btn btn-worse" data-worse disabled>🍺 Another round (make it worse)</button>
+            <span class="endpoint">POST gen.pollinations.ai/v1/chat/completions</span>
+          </footer>
+        </section>
+
+        <div class="vs" aria-hidden="true">VS</div>
+
+        <section class="side side-ex" id="side-ex" aria-labelledby="ex-title" data-persona="ex">
+          <header class="side-head phone-head">
+            <div class="avatar" aria-hidden="true">💔</div>
+            <div>
+              <h2 id="ex-title">Toxic Ex</h2>
+              <p class="tagline">passive-aggressive · petty · "it's fine"</p>
+            </div>
+            <div class="meter" aria-label="Pettiness level"><span class="meter-name">Petty</span><span class="meter-pips" data-meter></span></div>
+          </header>
+          <ol class="feed" data-feed aria-live="polite"></ol>
+          <footer class="side-foot">
+            <button type="button" class="btn btn-worse" data-worse disabled>💅 Make it worse</button>
+            <span class="endpoint">POST gen.pollinations.ai/v1/chat/completions</span>
+          </footer>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Both personas are fiction played by an AI model, called from your browser at <code>gen.pollinations.ai/v1/chat/completions</code> with your own Pollen (BYOP), or without an account through the free, rate-limited Pollinations Classic API. No backend, no stored keys.</p>
+    <p><a class="credit" href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener">Built with <b>pollinations.ai</b></a><span id="tip-wrap" hidden> · <a id="tip-link" href="#" target="_blank" rel="noopener">☕ Tip the maker</a></span></p>
+  </footer>
+</body>
+</html>
